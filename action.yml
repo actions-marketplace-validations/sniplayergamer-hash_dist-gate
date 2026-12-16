@@ -1,0 +1,45 @@
+name: "dist-gate"
+description: "Offline Python wheel & sdist security scanner, ghost-code verifier, and version-diff CI gate."
+branding:
+  icon: "shield"
+  color: "blue"
+inputs:
+  command:
+    description: "Subcommand to run: scan, verify-pair, or diff."
+    required: true
+    default: "scan"
+  target:
+    description: "Primary archive path (artifact for scan, sdist for verify-pair, old_dist for diff)."
+    required: true
+  secondary:
+    description: "Secondary archive path (wheel for verify-pair, new_dist for diff)."
+    required: false
+    default: ""
+  format:
+    description: "Output format: text, json, markdown, or github."
+    required: false
+    default: "github"
+  fail-on:
+    description: "Severity threshold to fail CI: critical, high, medium, low, info, or none."
+    required: false
+    default: "high"
+runs:
+  using: "composite"
+  steps:
+    - name: Run dist-gate
+      shell: bash
+      env:
+        DG_ACTION_PATH: ${{ github.action_path }}
+        DG_CMD: ${{ inputs.command }}
+        DG_TARGET: ${{ inputs.target }}
+        DG_SECONDARY: ${{ inputs.secondary }}
+        DG_FORMAT: ${{ inputs.format }}
+        DG_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        set -euo pipefail
+        export PYTHONPATH="${DG_ACTION_PATH}${PYTHONPATH:+:$PYTHONPATH}"
+        if [ -n "$DG_SECONDARY" ]; then
+          python3 -m dist_gate "$DG_CMD" "$DG_TARGET" "$DG_SECONDARY" --format "$DG_FORMAT" --fail-on "$DG_FAIL_ON"
+        else
+          python3 -m dist_gate "$DG_CMD" "$DG_TARGET" --format "$DG_FORMAT" --fail-on "$DG_FAIL_ON"
+        fi

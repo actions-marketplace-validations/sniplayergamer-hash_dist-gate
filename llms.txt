@@ -1,0 +1,23 @@
+# dist-gate
+
+> Zero-dependency offline Python 3.10+ CLI, library, and GitHub Action for scanning .whl and .tar.gz/.zip sdist archives without extraction, verifying sdist-vs-wheel ghost code (verify-pair), and diffing security capabilities across releases (diff).
+
+## Install
+
+- GitHub install (no PyPI release): `pip install git+https://github.com/sniplayergamer-hash/dist-gate.git`
+- Run from source: `python3 -m dist_gate --help`
+
+## Core Commands
+
+- `dist-gate scan <artifact>`: Offline zero-extraction audit for path traversal/symlinks/FIFOs (DG001), executable `.pth` startup hooks (DG002), PEP 427 `RECORD` tampering and duplicate entries (DG003), AST install-time/obfuscated execution chains (DG004), Trojan Source Bidi Unicode (DG005), disguised binary executables and SUID bits (DG006), and zip/tar bombs (DG007).
+- `dist-gate verify-pair <sdist> <wheel>`: Compares `.tar.gz`/`.zip` sdist against `.whl` to detect ghost `.py`/`.pth` files (DG101), tampered source with new AST capabilities (DG102), and wheel-only native binaries (DG103).
+- `dist-gate diff <old_dist> <new_dist>`: Compares two versions to catch newly added `.pth` files (DG201), new AST capabilities (DG202), new native binaries (DG203), and build hook changes (DG204).
+
+## Documentation
+
+- [README & Quickstart](README.md)
+- [GitHub Action Definition](action.yml)
+- [Core Scanner](dist_gate/scanner.py)
+- [Comparator (verify-pair & diff)](dist_gate/comparator.py)
+- [AST & RECORD Auditor](dist_gate/ast_audit.py)
+- [License (MIT)](LICENSE)
